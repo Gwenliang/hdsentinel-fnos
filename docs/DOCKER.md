@@ -6,7 +6,14 @@ Docker 模式通过 `/dev`、`/sys` 和 `smartctl` 访问真实磁盘，监控�
 
 ## 快速开始
 
-在项目根目录执行：
+在项目根目录执行，直接拉取 GitHub Container Registry 上已发布的镜像：
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+也可以从当前源码构建：
 
 ```bash
 docker compose up -d --build
@@ -31,6 +38,8 @@ data/hdsentinel.db
 docker compose build --no-cache
 docker compose up -d
 ```
+
+镜像地址：`ghcr.io/gwenliang/hdsentinel-fnos:1.11.5`。GitHub Actions 会在 `main` / 标签推送时重新构建并发布镜像；镜像包为公开可拉取。
 
 如果 18766 已被本机其他服务占用，可以修改宿主机端口：
 
@@ -64,9 +73,9 @@ privileged: true
 
 ## 不用 Compose 时
 
-```bash
-docker build -t hdsentinel-fnos:1.11.5 .
+使用已发布镜像：
 
+```bash
 docker run -d \
   --name hdsentinel \
   --restart unless-stopped \
@@ -80,8 +89,10 @@ docker run -d \
   -v /sys:/sys:ro \
   -v /run/udev:/run/udev:ro \
   -v /proc/1/mountinfo:/host/mountinfo:ro \
-  hdsentinel-fnos:1.11.5
+  ghcr.io/gwenliang/hdsentinel-fnos:1.11.5
 ```
+
+或者先本地构建：`docker build -t hdsentinel-fnos:1.11.5 .`，把最后一行替换为 `hdsentinel-fnos:1.11.5`。
 
 健康检查：
 

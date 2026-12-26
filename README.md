@@ -149,13 +149,20 @@ http://<NAS_IP>:18766/
 
 ## Docker / 非 fnOS 部署
 
-普通 Linux 主机也可以直接运行 Docker 版，不需要飞牛系统：
+普通 Linux 主机也可以直接运行 Docker 版，不需要飞牛系统。已发布镜像到 GitHub Container Registry：
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+也可以不拉镜像，直接从源码构建：
 
 ```bash
 docker compose up -d --build
 ```
 
-打开 `http://<NAS_IP>:18766/`。数据保存在当前目录的 `data/` 下。
+打开 `http://<NAS_IP>:18766/`。数据保存在当前目录的 `data/` 下。镜像地址：`ghcr.io/gwenliang/hdsentinel-fnos:1.11.5`。
 
 Docker 需要：
 
