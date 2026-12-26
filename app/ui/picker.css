@@ -1,0 +1,132 @@
+/* Shared drive selection for surface and sector tests */
+.test-header, .bad-mode-tabs {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.test-header { min-width: 0; margin: 2px 0 19px; }
+.test-heading {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+  grid-template-areas: "icon title tools" "icon note tools";
+  align-items: center; gap: 4px 14px; margin-bottom: 17px;
+}
+.test-heading h2 { grid-area: title; font-size: 25px; line-height: 1.28; font-weight: 680; margin: 0; }
+.test-heading p { grid-area: note; color: var(--muted); margin: 0; line-height: 1.55; font-size: 13px; }
+.test-mark {
+  grid-area: icon; display: grid; place-items: center; width: 48px; height: 48px;
+  color: var(--primary); border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  background: var(--primary-soft); border-radius: 14px;
+}
+.test-mark .line-icon { width: 27px; height: 27px; }
+.picker-tools { grid-area: tools; display: flex; align-items: center; gap: 10px; }
+.picker-tools .picker-detail { font-size: 13px; font-weight: 600; border-radius: 9px; gap: 8px; }
+.picker-detail .line-icon { width: 16px; height: 16px; color: var(--primary); }
+.picker-arrows:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+.picker-position { color: var(--muted); font-size: 13px; font-weight: 550; white-space: nowrap; }
+.picker-arrows button {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--line-strong); background: var(--card); border-radius: 9px; color: var(--text-2); cursor: pointer;
+}
+.picker-arrows button:disabled { opacity: .45; cursor: default; }
+.picker-arrows button:enabled:hover { color: var(--primary); border-color: currentColor; }
+.surface-disk-picker {
+  --drive-gap: 12px;
+  --slots: 5;
+  position: relative; display: flex; align-items: stretch; gap: var(--drive-gap);
+  margin: -5px -4px -10px; padding: 5px 4px 10px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
+  overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.surface-disk-picker::-webkit-scrollbar { display: none; }
+.surface-disk-tab {
+  --slot-width: calc((100% + var(--drive-gap)) / var(--slots) - var(--drive-gap));
+  flex: 1 0 var(--slot-width); min-width: 0; max-width: max(365px, var(--slot-width));
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  border: 1px solid var(--line-strong); color: var(--text); background: var(--card);
+  border-radius: 14px; padding: 14px 16px 13px; text-align: left;
+  box-shadow: var(--shadow-soft); cursor: pointer; scroll-snap-align: start;
+  transition: border-color .16s, background-color .16s, box-shadow .16s;
+}
+.surface-disk-tab.active {
+  border-color: var(--primary);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 7%, var(--card)), color-mix(in srgb, var(--primary) 2%, var(--card)));
+  box-shadow: inset 0 0 0 1px var(--primary), 0 3px 9px color-mix(in srgb, var(--primary) 11%, transparent);
+}
+.surface-disk-tab:hover:not(.active) { border-color: color-mix(in srgb, var(--primary) 55%, var(--line)); }
+.surface-disk-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.picker-top { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 11px; }
+.picker-art { display: block; width: 55px; height: 44px; margin-left: -3px; filter: drop-shadow(0 3px 2px #142e5a18); }
+.picker-id { min-width: 0; display: grid; gap: 2px; }
+.picker-capacity {
+  font: 650 18px/1.28 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.015em;
+}
+.surface-disk-device { font: 12px/1.45 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.picker-selection { display: flex; align-items: center; gap: 6px; align-self: start; }
+.picker-action { display: none; font-size: 12px; color: var(--muted); }
+.active .picker-action { color: var(--primary); }
+.picker-check {
+  display: grid; place-items: center; border-radius: 50%;
+  margin-top: 1px; border: 1.5px solid color-mix(in srgb, var(--muted) 40%, var(--card)); width: 19px; height: 19px;
+}
+.picker-check .line-icon { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+.surface-disk-tab.active .picker-check { color: var(--card); background: var(--primary); border-color: var(--primary); }
+.surface-disk-tab.active .picker-check .line-icon { opacity: 1; }
+.surface-disk-tab.active .picker-capacity { color: var(--primary-strong); }
+.picker-model {
+  margin: 10px 0 4px; font-weight: 650; font-size: 14px; letter-spacing: -.005em;
+  line-height: 1.38; overflow-wrap: anywhere;
+}
+.picker-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.picker-serial { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.picker-serial::before { content: ""; width: 1px; height: 10px; flex: none; background: var(--line-strong); }
+.bad-mode-tabs {
+  display: inline-flex; align-items: center; gap: 4px; margin: 0 0 15px; padding: 4px;
+  border-radius: 11px; background: var(--card-3); border: 1px solid var(--line);
+}
+.bad-mode-tab {
+  display: inline-flex; justify-content: center; gap: 8px; align-items: center;
+  padding: 8px 15px; border-radius: 8px; background: transparent; color: var(--muted);
+  border: 1px solid transparent; font-size: 13px; line-height: 1.4; font-weight: 600; cursor: pointer;
+}
+.bad-mode-tab .line-icon { width: 16px; height: 16px; }
+.bad-mode-tab:hover { color: var(--text); }
+.bad-mode-tab.active { color: var(--primary); background: var(--card); border-color: var(--line); box-shadow: var(--shadow-soft); }
+@media (max-width: 1280px) {
+  .surface-disk-tab { padding: 12px; }
+  .picker-model { font-size: 13px; }
+  .surface-disk-picker { --drive-gap: 10px; }
+  .picker-top { gap: 8px; }
+}
+@media (max-width: 1160px) { .surface-disk-picker { --slots: 4; } }
+@media (max-width: 940px) { .surface-disk-picker { --slots: 3; } }
+@media (max-width: 760px) {
+  .surface-disk-picker { --slots: 2; }
+  .test-heading { grid-template-areas: "icon title tools" "note note note"; gap: 9px; margin-bottom: 13px; }
+  .test-heading h2 { font-size: 21px; }
+  .test-mark { width: 35px; height: 35px; border-radius: 10px; }
+  .test-mark .line-icon { width: 21px; height: 21px; }
+  .test-heading p { font-size: 12px; }
+  .picker-tools, .picker-arrows:not([hidden]) { gap: 5px; }
+  .picker-arrows button { width: 32px; height: 34px; }
+  .picker-tools .picker-detail { min-height: 34px; padding: 6px 9px; font-size: 12px; gap: 5px; }
+  .picker-detail .line-icon { width: 14px; }
+  .test-header { margin-bottom: 14px; }
+}
+@media (max-width: 510px) {
+  .surface-disk-tab { flex: 0 0 100%; max-width: 100%; padding: 12px 14px; }
+  .picker-action { display: inline; }
+  .picker-position { font-size: 12px; }
+  .picker-model { margin-top: 7px; font-size: 14px; }
+  .picker-capacity { font-size: 17px; }
+  .picker-art { width: 50px; height: 40px; }
+  .bad-mode-tabs { display: flex; gap: 3px; padding: 3px; }
+  .bad-mode-tab { flex: auto; padding: 8px 5px; gap: 6px; font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .test-heading { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "title tools" "note note"; }
+  .test-mark { display: none; }
+  .test-heading h2 { font-size: 19px; }
+  .bad-mode-tab .line-icon { display: none; }
+  .surface-disk-tab { padding-inline: 12px; }
+  .picker-model { font-size: 13px; }
+}

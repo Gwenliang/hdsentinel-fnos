@@ -1,0 +1,123 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      4
+    ],
+    "pre_release": false,
+    "svn_revision": "5530",
+    "platform_info": "x86_64-linux-6.18.18.c1186-trim",
+    "build_info": "(local build)",
+    "argv": [
+      "smartctl",
+      "-a",
+      "-j",
+      "/dev/nvme0n1"
+    ],
+    "messages": [
+      {
+        "string": "Read Self-test Log failed: Invalid Field in Command (0x4002)",
+        "severity": "error"
+      }
+    ],
+    "exit_status": 4
+  },
+  "local_time": {
+    "time_t": 1797401281,
+    "asctime": "Wed Dec 16 14:08:01 2026 CST"
+  },
+  "device": {
+    "name": "/dev/nvme0n1",
+    "info_name": "/dev/nvme0n1",
+    "type": "nvme",
+    "protocol": "NVMe"
+  },
+  "model_name": "WDC PC SN530 SDBPNPZ-256G-1006",
+  "serial_number": "TEST-NVME-SSD",
+  "firmware_version": "HPS2",
+  "nvme_pci_vendor": {
+    "id": 5559,
+    "subsystem_id": 5559
+  },
+  "nvme_ieee_oui_identifier": 6980,
+  "nvme_total_capacity": 256060514304,
+  "nvme_unallocated_capacity": 0,
+  "nvme_controller_id": 1,
+  "nvme_version": {
+    "string": "1.4",
+    "value": 66560
+  },
+  "nvme_number_of_namespaces": 1,
+  "nvme_namespaces": [
+    {
+      "id": 1,
+      "size": {
+        "blocks": 500118192,
+        "bytes": 256060514304
+      },
+      "capacity": {
+        "blocks": 500118192,
+        "bytes": 256060514304
+      },
+      "utilization": {
+        "blocks": 500118192,
+        "bytes": 256060514304
+      },
+      "formatted_lba_size": 512,
+      "eui64": {
+        "oui": 6980,
+        "ext_id": 598262249524
+      }
+    }
+  ],
+  "user_capacity": {
+    "blocks": 500118192,
+    "bytes": 256060514304
+  },
+  "logical_block_size": 512,
+  "smart_support": {
+    "available": true,
+    "enabled": true
+  },
+  "smart_status": {
+    "passed": true,
+    "nvme": {
+      "value": 0
+    }
+  },
+  "nvme_smart_health_information_log": {
+    "critical_warning": 0,
+    "temperature": 34,
+    "available_spare": 100,
+    "available_spare_threshold": 5,
+    "percentage_used": 0,
+    "data_units_read": 3692195,
+    "data_units_written": 2013115,
+    "host_reads": 104920806,
+    "host_writes": 54473018,
+    "controller_busy_time": 123,
+    "power_cycles": 271,
+    "power_on_hours": 252,
+    "unsafe_shutdowns": 92,
+    "media_errors": 0,
+    "num_err_log_entries": 1,
+    "warning_temp_time": 0,
+    "critical_comp_time": 0
+  },
+  "temperature": {
+    "current": 34
+  },
+  "power_cycle_count": 271,
+  "power_on_time": {
+    "hours": 252
+  },
+  "nvme_error_information_log": {
+    "size": 256,
+    "read": 16,
+    "unread": 0
+  }
+}

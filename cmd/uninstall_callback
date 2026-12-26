@@ -1,0 +1,22 @@
+#!/bin/bash
+# uninstall_callback：注销 systemd 单元、清理软链与进程
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+
+UNIT="hdsentinel.service"
+UNIT_PATH="/etc/systemd/system/${UNIT}"
+
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+    systemctl stop "${UNIT}" >/dev/null 2>&1
+    systemctl disable "${UNIT}" >/dev/null 2>&1
+    rm -f "${UNIT_PATH}"
+    systemctl daemon-reload >/dev/null 2>&1
+fi
+
+if [ -n "${TRIM_APPDEST:-}" ]; then
+    pkill -f "${TRIM_APPDEST}/server/app.py" 2>/dev/null
+fi
+rm -f /usr/local/bin/hds-sentinel 2>/dev/null
+rm -f "${TRIM_PKGVAR:-/nonexistent}/hdsentinel.pid" 2>/dev/null
+
+exit 0

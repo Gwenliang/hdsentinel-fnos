@@ -1,0 +1,18 @@
+appname                    = hdsentinel
+version                    = __VERSION__
+display_name               = 硬盘哨兵
+desc                       = 为飞牛 NAS 打造的原生硬盘哨兵：自动发现 SATA / SAS / NVMe 硬盘，读取 SMART 温度、健康状态与全部属性/日志，提供历史曲线、SMART 短/长自检、PushPlus / Webhook 告警。<br>表面测试独立为顶部“表面测试”选项卡：只读、读+写回+读、写+读（破坏性）、磁盘修复（读取 + 4K 扇区修复）和快速修复（仅上次坏块）；写0修复仅针对不可读的 4K 扇区，其他数据保留。10000 块表面图、924×924、扇区/区块/状态/进度信息；起始/结束块默认 0–9999；蓝色标记当前测试块。<br>破坏性测试口令只在写/刷新/修复时输入；页面访问、监控和只读测试无需口令。<br>健康度优先官方 HDSentinel Linux console 0.20c 的 -solid；失败回退本应用启发式。<br>完整 SMART 信息提供逐字段中文导读；SCSI 错误计数面板保持紧凑不重复说明。<br>数据保存在本机应用数据目录；默认不联网、不上传，只有配置告警渠道后才会发送告警。<br>新增顶部“坏道检测”选项卡：参考 DiskGenius 的柱面读取、按设备 B 基准生成的阶梯阈值（B/5、B、2B、3B、4B、6B；页面可校准 B）、超时、准确扇区号、慢磁道阈值（默认 4B）、异常详情、写0回读修复、报表与复位；host-managed SMR 禁止修复，只读检测可用。另带 LBA 128 KiB 块级只读读测：六档延迟（&lt;3/&lt;10/&lt;50/&lt;150/&lt;500/&gt;=500ms）、ERR/TIME 计数、速度/ETA。
+platform                   = x86
+source                     = thirdparty
+maintainer                 = GGnas
+distributor                = GGnas
+os_min_version             = 1.1.3100
+desktop_uidir              = ui
+desktop_applaunchname      = hdsentinel.Application
+service_port               = 18766
+checkport                  = true
+ctl_stop                   = true
+micro_app                  = true
+disable_authorization_path = true
+changelog                  = v__VERSION__ 表面测试与坏道检测<br>1. 更新两页的标题和硬盘选择区，增加硬盘类型图标、选中标记和详情入口。<br>2. 优化多盘和手机布局，可滑动、使用箭头或键盘浏览。<br>3. 区分柱面与块读模式。原有测试和安全确认逻辑保持不变。
+checksum                   = __CHECKSUM__

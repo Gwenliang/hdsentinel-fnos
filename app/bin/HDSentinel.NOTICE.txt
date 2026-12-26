@@ -1,0 +1,8 @@
+HDSentinel Linux console 0.20c-x64
+Source: https://www.hdsentinel.com/hard_disk_sentinel_linux.php
+Downloaded from: https://www.hdsentinel.com/hdslin/hdsentinel-020c-x64.zip
+Hard Disk Sentinel Linux console is distributed as FREE software by H.D.S. Hungary.
+
+This copy is bundled by hdsentinel-fnos only to obtain the official HDSentinel
+health percentage where the console supports a disk. The hdsentinel-fnos surface
+test is an independent implementation and is not part of Hard Disk Sentinel.

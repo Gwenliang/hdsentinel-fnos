@@ -1,0 +1,14 @@
+# Local build / runtime data
+build/
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.log
+settings.json
+.DS_Store
+
+# Local editor / OS
+.idea/
+.vscode/
+Thumbs.db

@@ -1,0 +1,34 @@
+#!/bin/bash
+# install_callback：安装后初始化 + 注册 systemd 单元
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+
+UNIT="hdsentinel.service"
+UNIT_PATH="/etc/systemd/system/${UNIT}"
+PORT="${TRIM_SERVICE_PORT:-18766}"
+
+mkdir -p "${TRIM_PKGVAR}" 2>/dev/null
+chmod 700 "${TRIM_PKGVAR}" 2>/dev/null
+
+chmod +x "${TRIM_APPDEST}/bin/smartctl" 2>/dev/null
+chmod +x "${TRIM_APPDEST}/bin/HDSentinel" 2>/dev/null
+chmod +x "${TRIM_APPDEST}/bin/hds-sentinel" 2>/dev/null
+chmod +x "${TRIM_APPDEST}/server/app.py" 2>/dev/null
+
+# 首次安装不直接写 settings.json，由服务启动时生成并合并默认值；
+# 升级/重装不会覆盖已有配置。
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+    if [ -f "${TRIM_APPDEST}/config/${UNIT}" ]; then
+        sed -e "s#__APPDEST__#${TRIM_APPDEST}#g" \
+            -e "s#__PKGVAR__#${TRIM_PKGVAR}#g" \
+            -e "s#__PORT__#${PORT}#g" \
+            "${TRIM_APPDEST}/config/${UNIT}" > "${UNIT_PATH}"
+        chmod 644 "${UNIT_PATH}" 2>/dev/null
+        systemctl daemon-reload >/dev/null 2>&1
+        systemctl enable "${UNIT}" >/dev/null 2>&1
+    fi
+fi
+
+echo "$(date '+%Y-%m-%d %H:%M:%S') [install] installed to ${TRIM_APPDEST}" >> "${TRIM_PKGVAR}/hdsentinel.log"
+
+exit 0

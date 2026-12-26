@@ -1,0 +1,145 @@
+#!/bin/bash
+# hdsentinel 生命周期管理
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+
+APP_DIR="${TRIM_APPDEST:-$(cd "$(dirname "$0")/.." && pwd)/target}"
+DATA_DIR="${TRIM_PKGVAR:-$(cd "$(dirname "$0")/.." && pwd)/var}"
+PORT="${TRIM_SERVICE_PORT:-18766}"
+UNIT="hdsentinel.service"
+UNIT_PATH="/etc/systemd/system/${UNIT}"
+LOG_FILE="${DATA_DIR}/hdsentinel.log"
+PID_FILE="${DATA_DIR}/hdsentinel.pid"
+PY="/usr/bin/python3"
+SCRIPT="${APP_DIR}/server/app.py"
+TEMPLATE="${APP_DIR}/config/${UNIT}"
+
+mkdir -p "${DATA_DIR}" 2>/dev/null || true
+
+log_msg() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') [main] $1" >> "${LOG_FILE}" 2>/dev/null
+}
+
+user_error() {
+    log_msg "ERROR: $1"
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        echo "$1" > "${TRIM_TEMP_LOGFILE}"
+    fi
+}
+
+has_systemd() {
+    [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1
+}
+
+render_unit() {
+    [ -f "${TEMPLATE}" ] || return 1
+    sed -e "s#__APPDEST__#${APP_DIR}#g" \
+        -e "s#__PKGVAR__#${DATA_DIR}#g" \
+        -e "s#__PORT__#${PORT}#g" \
+        "${TEMPLATE}" > "${UNIT_PATH}"
+    systemctl daemon-reload >/dev/null 2>&1
+    return 0
+}
+
+ensure_unit() {
+    if [ ! -f "${UNIT_PATH}" ] || ! grep -q "hdsentinel/server/app.py" "${UNIT_PATH}" 2>/dev/null; then
+        render_unit || true
+    fi
+}
+
+check_process() {
+    local pid="$1"
+    [ -n "${pid}" ] || return 1
+    [ -r "/proc/${pid}/cmdline" ] || return 1
+    kill -0 "${pid}" 2>/dev/null || return 1
+    tr '\0' ' ' < "/proc/${pid}/cmdline" 2>/dev/null | grep -q "${SCRIPT}"
+}
+
+start_systemd() {
+    ensure_unit
+    systemctl enable "${UNIT}" >/dev/null 2>&1
+    systemctl start "${UNIT}" >/dev/null 2>&1
+    count=0
+    while [ ${count} -lt 15 ]; do
+        sleep 1
+        count=$((count + 1))
+        if systemctl is-active --quiet "${UNIT}"; then
+            log_msg "Started via systemd (pid=$(systemctl show -p MainPID --value "${UNIT}" 2>/dev/null))"
+            return 0
+        fi
+    done
+    user_error "硬盘哨兵启动失败：$(journalctl -u "${UNIT}" -n 5 --no-pager 2>/dev/null | tail -n 3 | tr '\n' ' ')$(tail -n 3 "${LOG_FILE}" 2>/dev/null | tr '\n' ' ')"
+    return 1
+}
+
+stop_systemd() {
+    systemctl stop "${UNIT}" >/dev/null 2>&1
+    log_msg "Stopped via systemd"
+    return 0
+}
+
+status_systemd() {
+    systemctl is-active --quiet "${UNIT}"
+}
+
+start_plain() {
+    if check_process "$(head -n 1 "${PID_FILE}" 2>/dev/null | tr -d '[:space:]')"; then
+        return 0
+    fi
+    mkdir -p "${DATA_DIR}"
+    nohup "${PY}" "${SCRIPT}" --host 0.0.0.0 --port "${PORT}" --data "${DATA_DIR}" --app "${APP_DIR}" \
+        >> "${LOG_FILE}" 2>&1 &
+    pid=$!
+    printf "%s" "${pid}" > "${PID_FILE}"
+    sleep 2
+    if check_process "${pid}"; then
+        log_msg "Started (plain), pid=${pid}"
+        return 0
+    fi
+    user_error "硬盘哨兵启动失败：$(tail -n 3 "${LOG_FILE}" 2>/dev/null | tr '\n' ' ')"
+    return 1
+}
+
+stop_plain() {
+    pid=$(head -n 1 "${PID_FILE}" 2>/dev/null | tr -d '[:space:]')
+    if check_process "${pid}"; then
+        kill -TERM "${pid}" 2>/dev/null
+        count=0
+        while check_process "${pid}" && [ ${count} -lt 10 ]; do
+            sleep 1
+            count=$((count + 1))
+        done
+        check_process "${pid}" && kill -KILL "${pid}" 2>/dev/null
+    fi
+    rm -f "${PID_FILE}"
+    log_msg "Stopped (plain)"
+    return 0
+}
+
+case "${1:-}" in
+    start)
+        if has_systemd; then
+            start_systemd && exit 0 || exit 1
+        fi
+        start_plain && exit 0 || exit 1
+        ;;
+    stop)
+        if has_systemd; then
+            stop_systemd && exit 0 || exit 1
+        fi
+        stop_plain && exit 0 || exit 1
+        ;;
+    status)
+        if has_systemd; then
+            status_systemd && exit 0 || exit 3
+        fi
+        if check_process "$(head -n 1 "${PID_FILE}" 2>/dev/null | tr -d '[:space:]')"; then
+            exit 0
+        fi
+        rm -f "${PID_FILE}"
+        exit 3
+        ;;
+    *)
+        exit 1
+        ;;
+esac

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 56" fill="none">
+  <defs>
+    <linearGradient id="board" x1="0" y1="1" x2=".9" y2=".1"><stop stop-color="#08776c"/><stop offset=".48" stop-color="#0db49e"/><stop offset="1" stop-color="#5cdec6"/></linearGradient>
+    <linearGradient id="chip" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#173452"/><stop offset="1" stop-color="#436685"/></linearGradient>
+  </defs>
+  <g transform="matrix(.98 -.53 .95 .55 1.5 36)">
+    <path d="M0 0H51V20H0Z" fill="#07575c" transform="translate(-2 2)"/>
+    <path d="M0 0H50V20H0Z" fill="url(#board)" stroke="#168f84" stroke-width=".9"/>
+    <path d="M0 1H5V19H0Z" fill="#ffd163"/>
+    <path d="M0 3h4M0 5h4M0 7h4M0 9h4M0 11h4M0 13h4M0 17h4" stroke="#bb782c" stroke-width=".7"/>
+    <path d="M0 15h5M46 10h4" stroke="#055761" stroke-width="2"/>
+    <circle cx="46" cy="10" r="2.7" fill="#17435e" stroke="#ffdf7e" stroke-width="1.2"/>
+    <path d="M8 2h6m2 0h4m4 0h2m3 0h9m-27 16h10m3 0h3m3 0h8" stroke="#b7ffde" stroke-width="1.15"/>
+    <path d="M7 4h9v12H7zm11 0h10v12H18zm12 0h10v12H30z" fill="url(#chip)" stroke="#13354c" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M12 5h4v10M20 5h8v10M32 5h8v10" stroke="#92bbd0" opacity=".65" stroke-width=".8"/>
+    <path d="M44 4h4m-5 12h3" stroke="#ffedc1" stroke-width="1.8"/>
+  </g>
+</svg>

@@ -1,0 +1,131 @@
+/* SCSI detail */
+.scsi-panel {
+  --scsi-numbers: "Segoe UI Variable Display", "Segoe UI", -apple-system, system-ui, sans-serif;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 14px;
+  padding: 24px 26px;
+}
+.scsi-panel :is(h3, dl, dt, dd) { margin: 0; }
+.scsi-head, .scsi-date, .scsi-cycle, .scsi-cycle dt { display: flex; align-items: center; }
+.scsi-head { justify-content: space-between; margin-bottom: 16px; gap: 10px; }
+.scsi-head h3 { font-size: 20px; font-weight: 650; line-height: 1.32; }
+.scsi-date { gap: 7px; color: var(--text-2); font-size: 13px; }
+.scsi-date span, .scsi-date svg { color: var(--muted); }
+.scsi-date svg { width: 16px; height: 16px; }
+.scsi-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 20px 0;
+  border-radius: 12px; background: color-mix(in srgb, var(--primary) 4%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.scsi-stat {
+  --tone: var(--primary); --size: 45px; --gap: 14px;
+  padding: 0 clamp(16px, 2vw, 32px); position: relative;
+}
+.scsi-stat + .scsi-stat { border-left: 1px solid var(--line); }
+.scsi-read { --tone: #6955cf; }
+.scsi-write { --tone: #008778; }
+.scsi-verify { --tone: #19875c; }
+:root[data-theme="dark"] .scsi-read { --tone: #b398ff; }
+:root[data-theme="dark"] .scsi-write { --tone: #51decc; }
+:root[data-theme="dark"] .scsi-verify { --tone: #62e1ac; }
+.scsi-stat dt { color: var(--text-2); font-weight: 500; padding-left: calc(var(--size) + var(--gap)); }
+.scsi-symbol {
+  position: absolute; top: 6px; margin-left: calc(-1 * (var(--gap) + var(--size)));
+  display: inline-grid; place-items: center; width: var(--size); height: var(--size);
+  border-radius: 12px; color: var(--tone);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.scsi-symbol svg { width: 25px; height: 25px; stroke-width: 1.75; }
+.scsi-stat dd {
+  margin-top: 3px; padding-left: calc(var(--size) + var(--gap));
+  font: 650 28px/1.2 var(--scsi-numbers); font-variant-numeric: tabular-nums;
+}
+.scsi-stat small, .scsi-cycle small { font: 400 14px/1.4 var(--font); color: var(--muted); margin-left: 5px; }
+.scsi-stat.has-count :is(.scsi-symbol, dd) { color: var(--crit-text); }
+.scsi-stat:has(.scsi-missing) .scsi-symbol { color: var(--muted); }
+.scsi-missing { color: var(--muted); font-weight: 400; }
+.scsi-comparison { margin-top: 20px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+.scsi-matrix { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.scsi-matrix :is(th,td) { padding: 12px 18px; text-align: right; vertical-align: middle; }
+.scsi-matrix th { font-size: 14px; font-weight: 550; color: var(--text-2); }
+.scsi-matrix th:first-child { text-align: left; }
+.scsi-matrix thead th { padding-block: 10px; background: var(--card-2); color: var(--muted); font-size: 13px; }
+.scsi-matrix tbody tr { border-top: 1px solid var(--line); }
+.scsi-matrix tbody tr:hover { background: color-mix(in srgb, var(--primary) 3%, var(--card)); }
+.scsi-matrix tbody td { font: 500 16px/1.4 var(--scsi-numbers); font-variant-numeric: tabular-nums; }
+.scsi-matrix tbody td.scsi-total { font-weight: 650; }
+.scsi-matrix .short-name, .scsi-matrix.by-metric { display: none; }
+.scsi-matrix.by-operation th:first-child { width: 12%; }
+.scsi-panel .scsi-cycles {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  gap: 0; margin-top: 22px;
+}
+.scsi-cycle { gap: 14px; min-width: 0; flex-wrap: wrap; padding: 3px 28px 3px 2px; }
+.scsi-cycle + .scsi-cycle { border-left: 1px solid var(--line-strong); padding: 3px 2px 3px 28px; }
+.scsi-cycle dt { gap: 9px; font-size: 14px; font-weight: 550; color: var(--text-2); }
+.scsi-cycle svg { color: var(--primary); width: 19px; height: 19px; }
+.scsi-cycle dd { font: 600 18px/1.4 var(--scsi-numbers); font-variant-numeric: tabular-nums; }
+.scsi-cycle .scsi-design { margin-left: auto; color: var(--muted); font: 400 13px/1.5 var(--font); }
+.scsi-design b { color: var(--text-2); font-weight: 550; font-variant-numeric: tabular-nums; }
+@media (max-width: 1180px) {
+  .scsi-matrix :is(th,td) { padding-inline: 10px; }
+  .scsi-stat { --size: 36px; --gap: 10px; padding-inline: 14px; }
+  .scsi-symbol { top: 9px; border-radius: 10px; }
+  .scsi-symbol svg { width: 21px; height: 21px; }
+  .scsi-stat dd { font-size: 25px; }
+}
+@media (max-width: 980px) {
+  .scsi-panel { padding: 19px; }
+  .scsi-stats { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 18px; }
+  .scsi-stat:nth-child(odd) { border-left: 0; }
+  .scsi-matrix.by-operation { display: none; }
+  .scsi-matrix.by-metric { display: table; table-layout: fixed; }
+  .scsi-matrix.by-metric th:first-child { width: 31%; }
+  .scsi-matrix :is(th,td) { padding: 9px 14px; }
+  .scsi-cycle, .scsi-cycle + .scsi-cycle { padding-inline: 12px; gap: 6px 10px; }
+  .scsi-cycle .scsi-design { flex-basis: 100%; padding-left: 28px; }
+}
+@media (max-width: 640px) {
+  .scsi-panel { padding: 16px; }
+  .scsi-head { flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
+  .scsi-head h3 { font-size: 18px; }
+  .scsi-date { font-size: 12px; gap: 5px; color: var(--muted); }
+  .scsi-date span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .scsi-stats { padding-block: 16px; row-gap: 17px; }
+  .scsi-stat { padding-inline: 13px; }
+  .scsi-stat dt { display: flex; align-items: center; gap: 6px; padding: 0; font-size: 13px; }
+  .scsi-stat dd { font-size: 23px; padding: 0; margin-top: 4px; }
+  .scsi-symbol { position: static; width: 17px; height: 17px; margin: 0; background: transparent; }
+  .scsi-symbol svg { width: 17px; height: 17px; stroke-width: 2; }
+  .scsi-comparison { margin-top: 15px; }
+  .scsi-matrix :is(th,td) { padding: 10px 7px; }
+  .scsi-matrix th, .scsi-matrix thead th { font-size: 13px; }
+  .scsi-matrix tbody td { font-size: 14px; }
+  .scsi-panel .scsi-cycles { grid-auto-flow: row; margin-top: 14px; }
+  .scsi-cycle, .scsi-cycle + .scsi-cycle { padding: 7px 0; border: 0; gap: 7px; }
+  .scsi-cycle:last-child { padding-bottom: 0; }
+  .scsi-cycle dt { font-size: 13px; gap: 5px; }
+  .scsi-cycle dd { font-size: 15px; }
+  .scsi-cycle .scsi-design { flex-basis: auto; padding-left: 0; font-size: 12px; }
+  .scsi-cycle small { font-size: 12px; margin-left: 2px; }
+}
+@media (max-width: 520px) {
+  .scsi-matrix .long-name { display: none; }
+  .scsi-matrix.by-metric th:first-child { width: 26%; }
+  .scsi-matrix .short-name { display: inline; }
+  .scsi-matrix th, .scsi-matrix thead th { font-size: 12px; }
+  .scsi-matrix tbody td { font-size: 13px; }
+  .scsi-matrix :is(th,td) { padding-inline: 5px; }
+  .scsi-matrix tbody tr:last-child td { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .scsi-panel { padding: 12px; }
+  .scsi-head h3 { font-size: 16px; }
+  .scsi-stat { padding-inline: 9px; }
+  .scsi-stat dt { font-size: 12px; gap: 4px; }
+  .scsi-matrix :is(th,td) { padding-inline: 3px; }
+  .scsi-matrix tbody tr:last-child td { font-size: 11px; }
+  .scsi-cycle dt { font-size: 12px; }
+  .scsi-cycle svg { display: none; }
+}

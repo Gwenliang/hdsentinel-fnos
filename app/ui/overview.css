@@ -1,0 +1,86 @@
+/* Overview */
+.overview-head, .scan-time, .disk-tools, .switch-layout, .summary-stat, .drive-name, .event-tools {
+  display: flex; align-items: center;
+}
+.overview-head { justify-content: space-between; gap: 8px; margin: 0 0 17px; }
+.overview-head h1 { font-size: 25px; margin: 0; letter-spacing: -.025em; }
+.scan-time { gap: 8px; font-size: 13px; color: var(--muted); }
+.scan-time .line-icon { width: 16px; height: 16px; }
+.scan-time i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.summary-band {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 82% 140%, #0e7fb677, transparent 58%), linear-gradient(106deg, var(--hero-from), var(--hero-to));
+  color: white; padding: 25px 0; border-radius: var(--radius); box-shadow: 0 4px 10px #102e6012;
+}
+.signal-lines { position: absolute; height: 100%; width: 43%; inset: 0 0 0 auto; opacity: .48; pointer-events: none; }
+.summary-stat { position: relative; padding: 0 clamp(18px, 3.3vw, 50px); gap: 16px; }
+.summary-stat + .summary-stat { border-left: 1px solid #d6eeff38; }
+.stat-icon { display: grid; place-items: center; border: 1px solid #d3eaff26; border-radius: 13px; width: 48px; height: 48px; color: #9bd6ff; background: #9ecfff1a; }
+.stat-icon svg { width: 26px; height: 26px; stroke-width: 1.65; }
+.capacity .stat-icon { color: #bdcaff; }
+.health .stat-icon { color: #6af0d0; }
+.temp .stat-icon { color: #ffcf8c; }
+.stat-label { color: #d9e9ff; font-size: 13px; }
+.summary-stat strong { display: block; font-size: 31px; line-height: 1.22; margin-top: 3px; font-weight: 650; letter-spacing: -.025em; }
+.summary-stat small { margin-left: 7px; color: #dbeaff; font-size: 15px; font-weight: 500; letter-spacing: normal; }
+.section-head.drive-heading { align-items: center; margin-bottom: 12px; }
+#viewDashboard .section-head h2 { font-size: 19px; margin: 0; letter-spacing: normal; }
+.disk-tools, .event-tools { gap: 12px; }
+.disk-tools select, .event-tools select { border: 1px solid var(--line-strong); color: var(--text-2); background: var(--card); padding: 0 8px; border-radius: 8px; height: 34px; font-size: 13px; cursor: pointer; }
+.switch-layout { padding: 3px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; gap: 2px; }
+.switch-layout button { color: var(--muted); background: transparent; border: 0; cursor: pointer; padding: 5px 9px; border-radius: 5px; }
+.switch-layout .line-icon { width: 16px; height: 16px; }
+.switch-layout [aria-pressed=true] { background: var(--primary-soft); color: var(--primary); }
+.drive-list:not(:empty), .disk-grid .disk-card { border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-soft); }
+.drive-list { overflow: hidden; }
+.drive-list .disk-card, .drive-head {
+  display: grid; grid-template-columns: minmax(245px,2.58fr) .82fr .66fr 1.26fr 1.35fr .91fr minmax(90px,.75fr) 16px;
+  align-items: center; gap: clamp(10px, 1.2vw, 20px); padding: 13px 22px;
+}
+.drive-head { background: var(--card-2); padding-block: 10px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.drive-list .disk-card { border-top: 1px solid var(--line); }
+.drive-list .disk-card:hover { background: color-mix(in srgb, var(--primary) 4%, var(--card)); }
+.drive-list .disk-card:focus-visible { outline-offset: -3px; }
+.disk-card { font-size: 14px; color: var(--text-2); }
+.disk-card strong { font-weight: 600; }
+.drive-name { min-width: 0; gap: 13px; }
+.disk-card .disk-art { width: 42px; height: 42px; border-radius: 10px; }
+.disk-card .disk-art svg { stroke-width: 2.5; }
+.disk-card .disk-title h3 { color: var(--text); margin: 0; font-size: 14px; font-weight: 650; }
+.disk-card .disk-device { font-family: var(--font); margin-top: 3px; font-size: 12px; }
+.disk-card .disk-warn-line { margin-top: 3px; font-size: 12px; overflow-wrap: anywhere; }
+.disk-card .status-pill { justify-self: start; font-size: 12px; padding: 4px 10px; }
+.drive-cap small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.drive-health { display: flex; align-items: center; gap: 10px; }
+.drive-health strong { min-width: 3.2em; }
+.drive-health .health-track { display: block; width: min(50%,95px); }
+.drive-temp, .drive-cap, .drive-hours { white-space: nowrap; }
+.drive-open { color: var(--faint); justify-self: end; }
+.disk-card:hover .drive-open, .disk-card:hover .disk-title h3 { color: var(--primary); }
+.drive-list .metric-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.disk-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(350px,100%),1fr)); gap: 14px; }
+.disk-grid .drive-head, .disk-grid .drive-open { display: none; }
+.disk-grid .disk-card { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 6px; padding: 16px; min-width: 0; }
+.disk-grid .disk-card:hover { border-color: var(--primary); }
+.disk-grid .drive-name { grid-column: 1 / -1; grid-row: 1; }
+.disk-grid .drive-cap { grid-column: 1 / 3; grid-row: 3; align-self: center; color: var(--muted); font-size: 12px; }
+.disk-grid .drive-cap .metric-label { display: none; }
+.disk-grid .drive-cap small { display: inline; margin-left: 8px; }
+.disk-grid .drive-health { display: block; }
+.disk-grid .drive-health .health-track { margin: 4px 0 0; width: 80%; }
+.disk-grid .status-pill { grid-column: 3; grid-row: 3; justify-self: end; }
+.disk-grid .empty-inline { grid-column: 1 / -1; }
+
+.drive-trend { color: var(--primary); width: min(100%, 132px); min-height: 32px; display: flex; align-items: center; }
+.drive-trend svg { width: 100%; height: 34px; overflow: visible; }
+.drive-trend .temp-area { fill: currentColor; opacity: .09; }
+.drive-trend .temp-line { fill: none; stroke: currentColor; stroke-width: 1.7px; stroke-linejoin: round; stroke-linecap: round; }
+.drive-trend circle { fill: currentColor; stroke: var(--card); stroke-width: 1; }
+[data-status="warn"] .drive-trend { color: var(--warn-text); }
+[data-status="crit"] .drive-trend { color: var(--crit-text); }
+.disk-grid .drive-trend { grid-row: 3; grid-column: 1/-1; width: 100%; }
+.disk-grid .drive-cap, .disk-grid .status-pill { grid-row: 4; }
+.disk-grid .drive-trend::before { content: "24 小时温度"; flex: none; font-size: 12px; margin-right: 16px; color: var(--muted); }
+@media (max-width: 1000px) {
+  .drive-list .drive-trend, .drive-list .trend-title { display: none; }
+}

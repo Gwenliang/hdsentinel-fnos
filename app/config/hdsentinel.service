@@ -1,0 +1,20 @@
+[Unit]
+Description=hdsentinel - fnOS 硬盘哨兵
+After=network-online.target local-fs.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=6
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 __APPDEST__/server/app.py --host 0.0.0.0 --port __PORT__ --data __PKGVAR__ --app __APPDEST__
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+KillMode=mixed
+StandardOutput=append:__PKGVAR__/hdsentinel.log
+StandardError=append:__PKGVAR__/hdsentinel.log
+
+[Install]
+WantedBy=multi-user.target

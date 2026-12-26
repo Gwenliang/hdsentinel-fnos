@@ -1,0 +1,18 @@
+#!/bin/bash
+# install_init：安装前检查
+
+if [ ! -x /usr/bin/python3 ]; then
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        echo "系统缺少 /usr/bin/python3，无法安装硬盘哨兵。" > "${TRIM_TEMP_LOGFILE}"
+    fi
+    exit 1
+fi
+
+if [ ! -x /usr/sbin/smartctl ] && [ ! -x /usr/local/sbin/smartctl ] && [ ! -x "${TRIM_APPDEST}/bin/smartctl" ] && ! command -v smartctl >/dev/null 2>&1; then
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        echo "系统缺少 smartctl（smartmontools），无法安装硬盘哨兵。" > "${TRIM_TEMP_LOGFILE}"
+    fi
+    exit 1
+fi
+
+exit 0
