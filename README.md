@@ -1,5 +1,9 @@
 # 硬盘哨兵 for fnOS
 
+[![GitHub](https://img.shields.io/badge/GitHub-Gwenliang%2Fhdsentinel--fnos-181717?logo=github)](https://github.com/Gwenliang/hdsentinel-fnos)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Gwenliang/hdsentinel-fnos)](https://github.com/Gwenliang/hdsentinel-fnos/releases)
+
 把 Windows 上 **Hard Disk Sentinel（硬盘哨兵）** 的核心能力，做成飞牛 NAS 上可直接安装、开机自启的原生应用。
 
 > 原版是 Windows 闭源程序，依赖 Windows 磁盘 IOCTL / 驱动接口。  
@@ -121,7 +125,7 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| [`dist/hdsentinel-1.11.5.fpk`](dist/hdsentinel-1.11.5.fpk) | fnOS 应用包，应用中心手动安装或 `appcenter-cli install-fpk` |
+| [`dist/hdsentinel-1.11.5.fpk`](dist/hdsentinel-1.11.5.fpk) | fnOS 应用包，应用中心手动安装或 `appcenter-cli install-fpk`；也可从 [GitHub Releases](https://github.com/Gwenliang/hdsentinel-fnos/releases) 下载 |
 | [`dist/SHA256SUMS`](dist/SHA256SUMS) | 应用包 SHA-256 |
 | [`app/`](app) | 服务端、Web UI、内置 `smartctl`、官方 `HDSentinel` Linux console |
 | [`cmd/`](cmd) | fnOS 生命周期脚本 |
