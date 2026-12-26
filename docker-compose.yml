@@ -1,0 +1,28 @@
+services:
+  hdsentinel:
+    build:
+      context: .
+      args:
+        APP_VERSION: "1.11.5"
+    image: hdsentinel-fnos:1.11.5
+    container_name: hdsentinel
+    restart: unless-stopped
+    init: true
+    # Required for raw disk I/O (smartctl / surface / bad-sector tests).
+    # Only run this on a trusted host and restrict access to port 18766.
+    privileged: true
+    ports:
+      - "${HDS_PORT:-18766}:18766"
+    environment:
+      TZ: Asia/Shanghai
+      HDS_HOST_MOUNTINFO: /host/mountinfo
+    volumes:
+      - ./data:/data
+      # Host devices and sysfs for SMART / surface / SMR checks.
+      - /dev:/dev
+      - /sys:/sys:ro
+      - /run/udev:/run/udev:ro
+      # Container mount namespaces hide host mount points; expose read-only
+      # host mountinfo so the app's mounted-disk safety checks still work.
+      - /proc/1/mountinfo:/host/mountinfo:ro
+    stop_grace_period: 20s

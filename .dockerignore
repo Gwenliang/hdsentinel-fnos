@@ -1,0 +1,17 @@
+.git
+.gitignore
+.gitattributes
+.github
+build
+dist
+docs
+tests
+scripts
+docker-compose.yml
+Dockerfile
+README.md
+data
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.log

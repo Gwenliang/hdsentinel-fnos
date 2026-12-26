@@ -169,6 +169,101 @@ def host_managed_zoned(path: str) -> bool:
         return False
 
 
+def _unescape_mountinfo(value: str) -> str:
+    """Decode the octal escapes used by proc(5) mountinfo mount points."""
+    return (
+        value.replace("\\040", " ")
+        .replace("\\011", "\t")
+        .replace("\\012", "\n")
+        .replace("\\134", "\\")
+    )
+
+
+def _sysfs_block_name(major_minor: str) -> str | None:
+    """Map a mountinfo major:minor to its /sys/dev/block node name."""
+    node = f"/sys/dev/block/{major_minor}"
+    if not os.path.exists(node):
+        return None
+    try:
+        return os.path.basename(os.path.realpath(node)) or None
+    except OSError:
+        return None
+
+
+def read_host_mountinfo(
+    path: str,
+    resolver: Callable[[str], str | None] | None = None,
+) -> dict[str, list[tuple[str, str]]]:
+    """Read a host /proc/<pid>/mountinfo into {block_name: [(mountpoint, fstype)]}.
+
+    A container has its own mount namespace, so lsblk inside the container
+    cannot see host mount points.  Docker deployments pass the host mountinfo
+    through a read-only bind mount; this helper restores the safety view
+    without sharing the host mount namespace.
+    """
+    resolve = resolver or _sysfs_block_name
+    mounts: dict[str, list[tuple[str, str]]] = {}
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) < 10 or "-" not in parts:
+                    continue
+                sep = parts.index("-")
+                if len(parts) < sep + 2:
+                    continue
+                major_minor = parts[2]
+                if ":" not in major_minor:
+                    continue
+                name = resolve(major_minor)
+                if not name:
+                    continue
+                mountpoint = _unescape_mountinfo(parts[4])
+                fstype = parts[sep + 1] if parts[sep + 1] != "none" else ""
+                mounts.setdefault(name, []).append((mountpoint, fstype))
+    except OSError:
+        return {}
+    return mounts
+
+
+def merge_host_mountinfo(
+    data: dict[str, Any],
+    mounts: dict[str, list[tuple[str, str]]],
+) -> dict[str, Any]:
+    """Merge host mountpoints/fstypes into an lsblk JSON tree (in place)."""
+    if not mounts or not isinstance(data, dict):
+        return data
+
+    def visit(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        name = str(node.get("name") or "")
+        entries = mounts.get(name) or []
+        if entries:
+            current = node.get("mountpoints")
+            if current is None:
+                current = node.get("mountpoint")
+            if current is None:
+                current = []
+            if isinstance(current, str):
+                current = [current]
+            if not isinstance(current, list):
+                current = []
+            mountpoints = [str(item) for item in current if item]
+            for mountpoint, fstype in entries:
+                if mountpoint and mountpoint not in mountpoints:
+                    mountpoints.append(mountpoint)
+                if fstype and not node.get("fstype"):
+                    node["fstype"] = fstype
+            node["mountpoints"] = mountpoints
+        for child in node.get("children") or []:
+            visit(child)
+
+    for root in data.get("blockdevices") or []:
+        visit(root)
+    return data
+
+
 def inspect_lsblk(lsblk_json: dict[str, Any], path: str, disk_type: str | None = None) -> dict[str, Any]:
     """Return whether a disk is in use, based on lsblk output.
 
@@ -284,6 +379,17 @@ def disk_usage(disk: dict[str, Any]) -> dict[str, Any]:
         if proc.returncode != 0:
             raise RuntimeError(proc.stderr.strip() or f"lsblk 返回码 {proc.returncode}")
         data = json.loads(proc.stdout)
+        mountinfo_path = os.environ.get("HDS_HOST_MOUNTINFO", "").strip()
+        if mountinfo_path:
+            host_mounts = read_host_mountinfo(mountinfo_path)
+            if not host_mounts:
+                return {
+                    "blocked": True,
+                    "reasons": [f"无法读取宿主挂载信息：{mountinfo_path}"],
+                    "mountpoints": [], "fstypes": [], "holders": [], "device": path,
+                    "zoned": False,
+                }
+            data = merge_host_mountinfo(data, host_mounts)
     except Exception as exc:  # noqa: BLE001
         return {
             "blocked": True,

@@ -61,7 +61,7 @@
 
 [深色主题](docs/screens/v1.11.0/dark.png) · [手机总览](docs/screens/v1.11.0/mobile.png) · [单盘详情](docs/screens/v1.11.0/detail.png) · [表面测试](docs/screens/v1.11.0/surface.png) · [坏道检测](docs/screens/v1.11.0/badsector.png) · [历史快照](docs/screens/v1.11.1/snapshots.png) · [告警与事件](docs/screens/v1.11.0/events.png) · [设置](docs/screens/v1.11.0/settings.png)
 
-1.11.1 截图使用模拟数据。Windows 上运行 45 项 Python 测试，41 项通过，4 项 Linux 直接 I/O 测试跳过。Edge 与 WebKit 通过 9 种屏宽的离线测试，覆盖最近 10 条无变化的 13 条记录，以及需加载更早数据的 53 条记录。开发机可运行 `python scripts/smoke_ui.py --channel msedge` 或 `python scripts/smoke_ui.py --webkit` 复查。
+1.11.1 截图使用模拟数据。当前 Windows 上运行 46 项 Python 测试，42 项通过，4 项 Linux 直接 I/O 测试跳过。Edge 与 WebKit 通过 9 种屏宽的离线测试，覆盖最近 10 条无变化的 13 条记录，以及需加载更早数据的 53 条记录。开发机可运行 `python scripts/smoke_ui.py --channel msedge` 或 `python scripts/smoke_ui.py --webkit` 复查。
 
 本版新增 `app/ui/snapshots.css` 和 `app/ui/trends.js`。总览只为可见的趋势图读取历史，按盘缓存 5 分钟。默认快照页请求最近 32 条，显示前 10 条以外的完整快照时间。切换到历史筛选或展开全部时可按需读取全量记录，此时通过「刷新快照」更新。其他模块说明见 [1.11.0 前端说明](docs/UI-1.11.0.md)。
 
@@ -126,10 +126,12 @@
 | 路径 | 说明 |
 | --- | --- |
 | [`dist/hdsentinel-1.11.5.fpk`](dist/hdsentinel-1.11.5.fpk) | fnOS 应用包，应用中心手动安装或 `appcenter-cli install-fpk`；也可从 [GitHub Releases](https://github.com/Gwenliang/hdsentinel-fnos/releases) 下载 |
+| [`Dockerfile`](Dockerfile)、[`docker-compose.yml`](docker-compose.yml) | Linux Docker / 非 fnOS 部署 |
+| [`docs/DOCKER.md`](docs/DOCKER.md) | Docker 部署、挂载安全、数据迁移与限制 |
 | [`dist/SHA256SUMS`](dist/SHA256SUMS) | 应用包 SHA-256 |
 | [`app/`](app) | 服务端、Web UI、内置 `smartctl`、官方 `HDSentinel` Linux console |
 | [`cmd/`](cmd) | fnOS 生命周期脚本 |
-| [`tests/`](tests) | 45 个自动化测试与脱敏 SMART 样本 |
+| [`tests/`](tests) | 46 个自动化测试与脱敏 SMART 样本 |
 | [`docs/surface-test.md`](docs/surface-test.md) | 表面测试算法、保护逻辑、实测依据 |
 | [`docs/snapshots.md`](docs/snapshots.md) | 历史快照、故障分级、sashealth 参考告警状态机 |
 | [`docs/UI-1.11.0.md`](docs/UI-1.11.0.md) | 1.11.0 前端结构、交互与验证范围 |
@@ -144,6 +146,25 @@ http://<NAS_IP>:18766/
 ```
 
 本机实际验证地址：`http://<NAS_IP>:18766/`。页面可直接打开，**没有 HTTP Basic 登录框**。
+
+## Docker / 非 fnOS 部署
+
+普通 Linux 主机也可以直接运行 Docker 版，不需要飞牛系统：
+
+```bash
+docker compose up -d --build
+```
+
+打开 `http://<NAS_IP>:18766/`。数据保存在当前目录的 `data/` 下。
+
+Docker 需要：
+
+- `linux/amd64`
+- `privileged: true`（直接访问裸盘执行 SMART / 表面测试 / 坏道检测）
+- 挂载 `/dev`、`/sys`、`/run/udev`
+- 挂载宿主 `/proc/1/mountinfo`，让容器保留“哪些盘已挂载”的安全判断
+
+完整参数、直接 `docker run` 命令、数据迁移和限制见 [docs/DOCKER.md](docs/DOCKER.md)。
 
 ---
 
@@ -551,6 +572,7 @@ fnOS 应用中心
 - **官方 Linux console 0.20c**：`-h` 无表面测试参数；`-solid` 当前 5 块盘健康度 100。
 - **安装/升级**：`1.0.1 → 1.2.0 → 1.3.0 → 1.3.1 → 1.3.2 → 1.4.0 → 1.5.0 → 1.6.0 → 1.7.0 → 1.8.0 → 1.9.0 → 1.10.0 → 1.10.1 → 1.11.3 → 1.11.5`，卸载安装流程，数据目录保留。
 - **1.11.5**：安装 Codex 优化版（表面测试/坏道检测的硬盘选择器、SCSI 面板模块化）；当前 20 条历史快照保留，6 个顶部标签正常，全部页面无 JS 控制台错误，HDD 详情与不安全关机字段正常。服务端测试 45 项（41 通过，4 项 Windows 跳过）。
+- **Docker（非 fnOS）**：新增 `Dockerfile`、`docker-compose.yml`、`docs/DOCKER.md`。在 fnOS Docker 28.5.2 上用 `debian:bookworm-slim` 构建并启动；5 块盘全部识别，`/api/health` 返回 `1.11.5`，healthcheck 为 `healthy`；通过挂载宿主 `/proc/1/mountinfo` 并合并到 lsblk，已挂载/RAID/SMR 盘的写测试保护仍生效。服务端测试 46 项（42 通过，4 项 Windows 跳过）。
 - **1.11.3**：安装 Codex 优化版 UI（拆分模块、总览/快照/事件/设置重构），已安装运行；提取包内服务端代码运行 45 项测试通过（4 项 Windows 跳过）；6 个顶部标签、历史快照 14 条记录、HDD 详情「不安全关机次数（未上报）」均实测正常，无 JS 控制台错误。
 
 ---

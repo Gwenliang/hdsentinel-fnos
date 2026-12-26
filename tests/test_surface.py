@@ -68,6 +68,41 @@ class SurfaceLogicTests(unittest.TestCase):
         }]}
         self.assertTrue(surface.inspect_lsblk(virtual, "/dev/sda")["blocked"])
 
+    def test_host_mountinfo_merge(self):
+        lines = [
+            "33 1 8:2 / / rw,relatime shared:1 - ext4 /dev/sda2 rw",
+            "499 33 8:32 / /vol1/1000/HC620 rw - f2fs /dev/sdc rw",
+            "571 33 259:1 / /vol1/My\\040Disk rw - vfat /dev/nvme0n1p1 rw",
+            "26 33 0:6 / /dev rw - devtmpfs udev rw",
+        ]
+        names = {"8:2": "sda2", "8:32": "sdc", "259:1": "nvme0n1p1"}
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "mountinfo")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(lines) + "\n")
+            mounts = surface.read_host_mountinfo(path, resolver=lambda mm: names.get(mm))
+        self.assertNotIn("0:6", mounts)
+        data = {"blockdevices": [
+            {"name": "sda", "path": "/dev/sda", "type": "disk", "mountpoints": [None],
+             "fstype": None, "children": [
+                 {"name": "sda2", "path": "/dev/sda2", "type": "part",
+                  "mountpoints": [None], "fstype": None}]},
+            {"name": "sdc", "path": "/dev/sdc", "type": "disk",
+             "mountpoints": [None], "fstype": None},
+            {"name": "nvme0n1", "path": "/dev/nvme0n1", "type": "disk",
+             "mountpoints": [None], "fstype": None, "children": [
+                 {"name": "nvme0n1p1", "path": "/dev/nvme0n1p1", "type": "part",
+                  "mountpoints": [None], "fstype": None}]},
+        ]}
+        surface.merge_host_mountinfo(data, mounts)
+        self.assertTrue(surface.inspect_lsblk(data, "/dev/sda")["blocked"])
+        sdc = surface.inspect_lsblk(data, "/dev/sdc")
+        self.assertTrue(sdc["blocked"])
+        self.assertIn("/vol1/1000/HC620", sdc["mountpoints"])
+        nvme = surface.inspect_lsblk(data, "/dev/nvme0n1")
+        self.assertTrue(nvme["blocked"])
+        self.assertIn("/vol1/My Disk", nvme["mountpoints"])
+
     def test_start_validation_before_io(self):
         class FakeNotifier:
             def get_settings(self):
